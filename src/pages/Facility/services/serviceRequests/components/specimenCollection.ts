@@ -238,7 +238,9 @@ export function collectRequest(
   const collectedAt = entry.collectedAt ? dayjs(entry.collectedAt) : null;
   const specimen: SpecimenFromDefinitionCreate["specimen"] = {
     status: SpecimenStatus.available,
-    specimen_type: requirement.type_collected,
+    // The backend checks the type against the specimen's own definition, which can differ from the activity definition's copy.
+    specimen_type:
+      draft?.specimen_definition?.type_collected ?? requirement.type_collected,
     // When empty, a draft keeps its ID and a new specimen gets one from the backend.
     accession_identifier:
       entry.accessionIdentifier.trim() || (draft?.accession_identifier ?? ""),

@@ -11,6 +11,10 @@ import {
 import specimenApi from "@/types/emr/specimen/specimenApi";
 import mutate from "@/Utils/request/mutate";
 
+// The backend checks the type against the specimen's definition; a stored type can be stale.
+const typeFromDefinition = (specimen: SpecimenRead) =>
+  specimen.specimen_definition?.type_collected ?? specimen.specimen_type;
+
 interface UseSpecimenWorkflowActionsOptions {
   facilityId: string;
   serviceRequestId: string;
@@ -33,6 +37,7 @@ export function useSpecimenWorkflowActions({
 
       const payload: SpecimenRead = {
         ...collectedSpecimen,
+        specimen_type: typeFromDefinition(collectedSpecimen),
         processing: processingSteps,
       };
 
@@ -60,6 +65,7 @@ export function useSpecimenWorkflowActions({
         pathParams: { facilityId, specimenId: collectedSpecimen.id },
       })({
         ...collectedSpecimen,
+        specimen_type: typeFromDefinition(collectedSpecimen),
         status,
       });
     },
